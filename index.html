@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>My health compare</title>
+<meta name="description" content="Compare blood tests in plain words, prepare a message for your GP, compare medicines and find UK pharmacies, GPs and hospitals nearby."><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#43206f">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Health compare">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#150d22);--ink:light-dark(#20122f,#f3ecfb);--soft:light-dark(#5e5070,#b9abcc);--pale:light-dark(#f4eefb,#231734);--line:light-dark(#d9cde8,#43325b);--deep:#43206f;--act:light-dark(#43206f,#c9a8f5);--onact:light-dark(#fff,#20122f);--gold:#f5b921;--ok:light-dark(#0b6e63,#5fd3c3);--okb:light-dark(#bfe6df,#17544c);--off:light-dark(#b3310f,#ff9c7d);--offb:light-dark(#fdebe4,#3d1a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+.sos{background:var(--gold);color:#20122f;padding:6px 16px;text-align:center;font-size:15px}.sos a{color:inherit;font-weight:800;display:inline-block;padding:6px 2px}
+nav{position:fixed;inset:auto 0 0;z-index:9;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a{display:grid;justify-items:center;gap:2px;padding:9px 0 8px;font-size:13px;font-weight:600;color:var(--soft);text-decoration:none}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current]{color:var(--act);box-shadow:inset 0 3px var(--act)}
+.top{background:var(--deep);color:#fff;padding:14px 16px 16px}.top>*{max-width:820px;margin-inline:auto}.top h1{font-size:clamp(27px,5vw,38px);line-height:1.08;margin-block:0;font-weight:800;text-wrap:balance}
+.w{max-width:852px;margin:auto;padding:16px}
+h2{font-size:22px;line-height:1.15;margin:0 0 8px;font-weight:800}h3{font-size:18px;line-height:1.25;margin:0 0 4px;font-weight:800}p{margin:0 0 12px;max-width:68ch}
+small,.s{font-size:14px;color:var(--soft)}
+button,.btn{font:inherit;font-weight:600;line-height:1.2;min-height:44px;padding:10px 16px;border-radius:10px;border:2px solid var(--act);background:none;color:var(--act);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button.pri,.btn.pri{background:var(--act);color:var(--onact)}button.txt{border-color:transparent;padding-inline:8px;text-decoration:underline}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:inherit;line-height:1.4;width:100%;min-height:44px;padding:9px 11px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;font-size:15px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-block:12px;align-items:end}.row>label{flex:1 1 140px}
+.g2{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px}.chips button{border-color:var(--line);color:var(--ink);border-radius:22px;padding-inline:14px}.chips button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--onact)}.chips.red button[aria-pressed=true]{background:var(--off);border-color:var(--off);color:var(--bg)}
+.t{border-top:1px solid var(--line)}.t summary{list-style:none;cursor:pointer;padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}.t summary::-webkit-details-marker{display:none}
+.v{font-weight:800;font-size:22px;text-align:right}.v small{font-weight:400}
+.st{font-weight:600;color:var(--ok)}.st.off{color:var(--off)}
+.bar{grid-column:1/-1;position:relative;height:14px;border-radius:7px;background:var(--line);margin:8px 7px 4px}.bar i{position:absolute;inset-block:0;background:var(--okb);border-radius:7px}.bar b{position:absolute;top:-4px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--ok);border:3px solid var(--bg)}.bar b.off{background:var(--off)}.bar b.old{background:var(--bg);border:3px solid var(--soft);width:16px;height:16px;margin-left:-8px;top:-1px}
+.more{padding:2px 0 18px}.more p{margin-bottom:8px}
+.box{padding:16px;border-radius:14px;background:var(--pale)}.box.warn{background:var(--offb)}.box.warn h3{color:var(--off)}.box>:last-child{margin-bottom:0}p.box{max-width:none}
+.out{white-space:pre-wrap;overflow-wrap:anywhere}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));margin-block:14px}.cards .box{display:flex;flex-direction:column;gap:8px}.cards button{margin-top:auto}
+dl{margin:0;display:grid;gap:8px}dt{font-size:14px;color:var(--soft)}dd{margin:0}
+.pay{display:grid;gap:10px;margin-block:14px}.pay div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.pay span{grid-column:1/-1;height:16px;border-radius:4px;background:var(--line)}.pay .best span{background:var(--gold)}.pay .best{font-weight:800}
+ol.h{list-style:none;margin:0;padding:0}ol.h li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 10px;padding:12px 0;border-top:1px solid var(--line)}ol.h i{font-style:normal;font-weight:800;background:var(--act);color:var(--onact);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px}ol.h div:last-child{grid-column:2}
+a{color:var(--act)}.ln{display:flex;flex-wrap:wrap;gap:0 18px}.ln a{padding:10px 0;font-weight:600}
+#map{width:100%;display:block;aspect-ratio:1;max-height:520px;background:var(--pale);border-radius:14px}
+figure{margin:0}figure img{width:100%;height:200px;object-fit:cover;border-radius:14px;display:block}figcaption{font-size:14px;color:var(--soft);padding-top:6px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}td.y{color:var(--ok);font-weight:600}
+#toast{position:fixed;bottom:92px;left:50%;translate:-50%;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:10;width:max-content;max-width:90vw}
+[hidden]{display:none!important}
+@media(min-width:860px){body{padding-bottom:0}nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(5,auto);justify-content:center;gap:28px}nav a{grid-auto-flow:column;gap:8px;font-size:16px;padding:13px 4px}nav a[aria-current]{box-shadow:inset 0 -3px var(--act)}#toast{bottom:24px}}
+.jobs{display:grid;gap:12px}.jobs a{display:grid;grid-template-columns:112px minmax(0,1fr) 22px;gap:14px;align-items:center;background:var(--pale);border-radius:16px;overflow:hidden;color:var(--ink);text-decoration:none;min-height:108px}.jobs img{width:112px;height:100%;min-height:108px;max-height:150px;object-fit:cover;display:block}.jobs h2{font-size:20px;margin:0 0 2px}.jobs span{font-size:15px;color:var(--soft);display:block}.jobs svg{width:12px;fill:none;stroke:var(--act);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:flex;border:2px solid var(--act);border-radius:12px;overflow:hidden;margin-bottom:14px}.seg button{flex:1 1 auto;border:0;border-radius:0;padding:8px 6px}.seg button+button{border-left:2px solid var(--act)}.seg button[aria-pressed=true]{background:var(--act);color:var(--onact)}.seg button:focus-visible{outline-offset:-5px}
+.swipe{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:12px -16px;padding:3px 16px;scrollbar-width:none}.swipe button{flex:none}
+.cmpm{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(166px,1fr);grid-template-rows:repeat(6,auto);gap:0 10px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}.cmpm article{display:grid;grid-row:span 6;grid-template-rows:subgrid;background:var(--pale);border-radius:14px;padding:14px 12px;scroll-snap-align:start;font-size:15px;line-height:1.4}.cmpm h3{hyphens:auto;overflow-wrap:anywhere}.cmpm article>div{border-top:1px solid var(--line);padding:8px 0}.cmpm b{display:block;font-size:14px;color:var(--soft);font-weight:400}.cmpm button{padding-inline:8px;font-size:15px;align-self:end}
+.fold{border-top:1px solid var(--line)}.fold>summary{cursor:pointer;padding:13px 0;font-weight:800;font-size:17px;color:var(--act)}.fold[open]{padding-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}.steps i{height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--act)}
+.go{display:flex;gap:10px;margin-top:18px}.go .pri{flex:1}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100vw);max-width:none;max-height:92dvh;border-radius:20px;margin:auto}dialog::backdrop{background:#150d22b3}dialog>div{padding:18px 16px 22px}.dh{display:flex;justify-content:space-between;align-items:center;gap:10px}.dh h2{margin:0}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.act a{min-height:40px;padding:7px 14px;font-size:15px}
+.mx td,.mx th{padding:9px 3px;font-size:13px;text-align:center}.mx td:first-child,.mx th:first-child{text-align:left;width:34%;font-size:14px}
+.line{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;justify-content:space-between}.line p{margin:0}
+@media(max-width:600px){dialog{margin:auto 0 0;border-radius:20px 20px 0 0;width:100vw}}
+@media(min-width:700px){.jobs{grid-template-columns:1fr 1fr}.jobs a{min-height:150px}.jobs img{height:150px}}
+.pin{background:#43206f;color:#fff;border:2px solid #fff;border-radius:50%;text-align:center;font:800 15px/26px system-ui}
+</style></head><body>
+<div class="sos">Life at risk? <a href="tel:999">Call 999</a> · Need help now? <a href="tel:111">Call 111</a></div>
+<nav aria-label="Sections">
+<a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+<a href="#results"><svg viewBox="0 0 24 24"><path d="M8 3v14a4 4 0 0 0 8 0V3M6 3h12M8 11h8"/></svg>Results</a>
+<a href="#ask"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Ask GP</a>
+<a href="#medicines"><svg viewBox="0 0 24 24"><path d="M5 13l8-8a4.2 4.2 0 0 1 6 6l-8 8a4.2 4.2 0 0 1-6-6zM9 9l6 6"/></svg>Medicines</a>
+<a href="#places"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Places</a>
+</nav>
+
+<main>
+<section id="v-home"><div class="top"><h1>What do you need today?</h1></div><div class="w"><div class="jobs">
+<a href="#results"><img src="img/tubes.svg" alt=""><div><h2>Check a blood test</h2><span id="j-results">See an example, then add yours</span></div><svg viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg></a>
+<a href="#ask"><img src="img/gp.jpg" alt="Portslade Health Centre, a brick GP building"><div><h2>Ask my GP</h2><span id="j-ask">Four short steps to a ready message</span></div><svg viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg></a>
+<a href="#medicines"><img src="img/meds.svg" alt=""><div><h2>Compare medicines</h2><span id="j-medicines">Effects, clashes and costs</span></div><svg viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg></a>
+<a href="#places"><img src="img/pharmacy.jpg" alt="Ticehurst Pharmacy, a village chemist"><div><h2>Find care nearby</h2><span id="j-places">Pharmacies, GPs and hospitals</span></div><svg viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg></a>
+</div><p class="s" style="margin:16px 0 0">General information, not a diagnosis. <a href="#apps">Privacy, sources and how this compares</a></p></div></section>
+
+<section id="v-results" hidden><div class="top"><h1>My results</h1></div><div class="w">
+ <div class="seg" data-seg="res"><button data-p="p-blood">Blood test</button><button data-p="p-note">GP note</button></div>
+ <div id="p-blood"><h2 id="sum"></h2><p id="added" class="box" role="status" hidden></p><div id="today"></div>
+  <div class="line"><p class="s" id="meta" style="flex:1"></p><button class="txt" id="setB">Change</button></div>
+  <p class="s" id="samp">Made-up example. Adding yours clears it.</p>
+  <div class="row" style="margin-top:4px"><button class="pri" id="addB">Add results</button><button id="aiRes" class="ai" hidden>Explain with Claude</button></div>
+  <div id="aiResOut" class="box out" hidden style="margin-bottom:14px"></div>
+  <div id="list"></div>
+  <details class="fold"><summary>How to read the bars</summary><p>The shaded part is the usual range. The solid dot is your latest result and the open dot is the older one. Ranges are typical UK adult ones and labs differ, so trust the range on your report. They do not fit pregnancy or children.</p></details></div>
+ <div id="p-note" hidden><label>Paste a line from your GP record<textarea id="note"></textarea></label><div class="row ai" hidden><button id="aiNote">Explain with Claude</button></div><div class="box"><h3>In plain words</h3><div id="noteOut"></div><div id="aiNoteOut" class="out"></div></div></div>
+</div></section>
+
+<section id="v-ask" hidden><div class="top"><h1 id="askH">Ask my GP</h1></div><div class="w">
+ <div class="steps" id="bars" role="img"></div>
+ <div id="route" aria-live="polite"></div>
+ <div id="s1"><h2>Is any of this happening now?</h2><div class="chips red" id="flags"></div></div>
+ <div id="s2" hidden><label><span style="font-size:22px;font-weight:800">What is happening?</span><textarea id="iss" placeholder="Where it is, what it feels like, when it started"></textarea></label></div>
+ <div id="s3" hidden><h2>A few details</h2><div class="row"><label>How long?<select id="dur"><option>Today</option><option>A few days</option><option>1 to 2 weeks</option><option>3 weeks or more</option><option>Months, on and off</option></select></label><label>Is it changing?<select id="chg"><option>Staying the same</option><option>Getting worse</option><option>Getting better</option><option>Comes and goes</option></select></label></div>
+  <label>How bad is it? <output id="sevO"></output><input type="range" id="sev" min="0" max="10" style="padding:0;border:0;accent-color:var(--act)"></label>
+  <label style="margin-top:8px">What have you tried? (optional)<input id="tried"></label>
+  <label style="margin-top:12px">What would you like?<select id="want"><option>Advice on what to do</option><option>An appointment</option><option>My test results explained</option><option>A review of my medicines</option><option>A repeat prescription</option><option>A fit note</option></select></label></div>
+ <div id="s4" hidden><label style="margin-top:16px">Your message<textarea id="msg" style="min-height:215px"></textarea></label>
+  <div class="row"><button class="pri" id="copy">Copy message</button><button id="aiMsg" class="ai" hidden>Improve with Claude</button></div>
+  <p class="s">Paste it into your surgery's online form or the <a href="https://www.nhs.uk/nhs-app/">NHS App</a>. This page cannot send it.</p>
+  <div id="gpc"></div><details class="fold"><summary>My GP's phone number</summary><p><a href="#places" id="pickGp">Choose from surgeries near me</a>, or type it in.</p><div class="row"><label>Surgery<input id="gpn"></label><label>Phone<input id="gpt" type="tel"></label></div></details></div>
+ <div class="go"><button id="back">Back</button><button class="pri" id="next"></button></div>
+ <button class="txt" id="reset" hidden>Start again</button>
+</div></section>
+
+<section id="v-medicines" hidden><div class="top"><h1>Medicines</h1></div><div class="w">
+ <div class="seg" data-seg="med"><button data-p="p-cmp">Compare</button><button data-p="p-mine" id="mineTab">My list</button><button data-p="p-cost">Cost</button></div>
+ <div id="p-cmp"><label>Search<input id="mq" type="search" placeholder="Medicine or problem"></label><div class="chips swipe" id="conds"></div><div id="meds"></div><p class="s" style="margin-top:14px">Follow your own label, and never stop or swap a prescribed medicine without asking.</p></div>
+ <div id="p-mine" hidden><div class="row" style="margin-top:0"><label>Add what you take<input id="myIn" list="allm"><datalist id="allm"></datalist></label><button id="myAdd" class="pri">Add</button></div><div class="chips" id="mine"></div><div id="clash" aria-live="polite"></div></div>
+ <div id="p-cost" hidden><div class="row" style="margin-top:0"><label>Items a month<input id="items" type="number" min="1" max="30" inputmode="numeric"></label><label>You live in<select id="nat"><option value="e">England</option><option value="f">Scotland, Wales or NI</option></select></label></div><div id="cost"></div></div>
+</div></section>
+
+<section id="v-places" hidden><div class="top"><h1>Find care nearby</h1><form id="pf" style="display:flex;gap:8px;margin-top:10px"><input id="pc" aria-label="Postcode" autocomplete="postal-code" placeholder="Postcode, such as M1 4BT"><button style="background:#f5b921;border-color:#f5b921;color:#20122f">Search</button></form><button class="txt" id="locB" type="button" style="color:#fff;padding-left:0">Use my location</button><p id="pcMsg" role="status" style="margin-bottom:0"></p></div><div class="w">
+ <div class="seg" id="kinds"></div>
+ <div class="line"><h2 id="ht" style="flex:1 1 180px;margin:0"></h2><button class="txt" id="mapB">Show map</button></div>
+ <div id="mapW" hidden><svg id="map" viewBox="0 0 400 400" role="img" aria-label="Map of the listed places around the postcode by direction and distance"></svg><div id="lmap" hidden style="height:min(60vh,380px);border-radius:14px;z-index:0"></div><p class="s" id="svgN" style="margin:6px 0 12px">Real positions, north at the top, spread slightly where they overlap. Not a street map.</p></div>
+ <ol class="h" id="hosp"></ol><button id="more" style="width:100%;margin-bottom:14px">Show more</button>
+ <p class="s" id="onote">NHS list, December 2026. No opening hours, and a few pharmacies are online only, so ring first. <a href="https://www.nhs.uk/service-search/pharmacy/find-a-pharmacy">Check hours on the NHS finder</a></p>
+ <p class="s" id="hnote" hidden>Large hospitals only. Some have no A&amp;E for children. Check the <a href="https://www.nhs.uk/service-search/find-an-accident-and-emergency-service">NHS A&amp;E finder</a> or call 111 first. In an emergency call 999.</p>
+ <div class="line"><p class="s">Distances are straight lines from your location, or the middle of your postcode area.</p><label class="s" style="display:flex;gap:8px;align-items:center">Directions in<select id="navApp" style="width:auto"><option value="a">Apple Maps</option><option value="g">Google Maps</option></select></label></div>
+ <details class="fold" style="margin-top:10px"><summary>Seven problems a pharmacist can treat</summary><p>In England, without a GP appointment, through Pharmacy First.</p><table><tbody id="pfirst"></tbody></table></details>
+ <details class="fold"><summary>Where to buy medicines</summary><dl><div><dt>Supermarkets and shops</dt><dd>Small packs such as paracetamol, ibuprofen and hay fever tablets.</dd></div><div><dt>Pharmacy counter</dt><dd>Stronger medicines, after a few questions.</dd></div><div><dt>Any NHS pharmacy</dt><dd>Prescriptions. Change yours in the NHS App.</dd></div><div><dt>Online</dt><dd>Check the seller on the <a href="https://www.pharmacyregulation.org/registers">GPhC register</a> first.</dd></div></dl></details>
+ <details class="fold"><summary>Late-night pharmacies and supermarkets</summary><div class="ln" id="find"></div></details>
+</div></section>
+
+<section id="v-apps" hidden><div class="top"><h1>About this page</h1></div><div class="w">
+ <h2>Your privacy</h2><p>What you type stays in this browser on this device. It can be lost if you clear your browser, so keep your own copy. Your location is used only while the page is open and is not saved. Opening the map loads map pictures of that area from OpenStreetMap.</p><button id="wipe">Delete everything I entered</button>
+ <h2 style="margin-top:26px">How it compares with other apps</h2><table class="mx"><thead><tr><th></th><th>NHS App</th><th>Patient Access</th><th>Ever-green Life</th><th>Phar-macy2U</th><th>Here</th></tr></thead><tbody id="cmp"></tbody></table><p class="s" style="margin-top:8px">Part: depends on your surgery, or covers some of it. A dash: not mentioned on the app's own pages or store listing in December 2026. I did not log in to these apps.</p>
+ <details class="fold"><summary>Design lessons from real health pages</summary><dl id="ux"></dl></details>
+ <details class="fold"><summary>Sources and photo credits</summary><p>This page is not made by the NHS.</p><div id="src" class="s"></div></details>
+</div></section>
+</main>
+<dialog id="sheet" aria-labelledby="shH"><div><div class="dh"><h2 id="shH">Add results</h2><button class="txt" id="shX">Close</button></div>
+ <div class="row"><label>Older test<input type="date" id="d1"></label><label>Latest test<input type="date" id="d2"></label><label>Ranges for<select id="sex"><option value="0">Female</option><option value="1">Male</option></select></label></div>
+ <div class="seg" data-seg="add"><button data-p="a-paste">Paste</button><button data-p="a-photo" id="photoTab" hidden>Photo</button><button data-p="a-type">Type</button></div>
+ <div id="a-paste"><label>Text from your GP app<textarea id="paste" placeholder="Serum ferritin level 22 ug/L (13 - 150)&#10;HbA1c level 41 mmol/mol"></textarea></label><div class="row"><button id="readNew" class="pri">Add as latest</button><button id="readOld">Add as older</button></div></div>
+ <div id="a-photo" hidden><label>Photo or screenshot<input type="file" id="photo" accept="image/*"></label><p class="s" style="margin-top:8px">Claude reads it. Cover your name and NHS number first.</p></div>
+ <div id="a-type" hidden><label>Test<select id="fk"></select></label><div class="row"><label>Older<input id="fp" inputmode="decimal"></label><label>Latest<input id="fn" inputmode="decimal"></label></div><details class="fold"><summary>My lab printed its own range</summary><div class="row"><label>From<input id="fl" inputmode="decimal"></label><label>To<input id="fh" inputmode="decimal"></label></div></details><button id="fadd" class="pri">Save result</button></div>
+ <p id="readMsg" role="status" style="margin:10px 0 0"></p></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="health.js"></script><script src="data.js"></script><script src="app.js"></script>
+</body></html>
