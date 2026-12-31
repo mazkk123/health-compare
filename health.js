@@ -124,4 +124,50 @@ const CLASH=[
  [['Ferrous sulfate'],['Ferrous fumarate'],'Both are iron. Only one is normally used.','stop'],
  [['Indapamide'],['Sertraline','Citalopram'],'Together these can lower sodium, especially in older people.','ask']
 ];
-const slug=n=>/^(Famotidine|Chlorphenamine)$/.test(n)?'':n.startsWith('Alginate')?'gaviscon':n.toLowerCase().replace(/ /g,'-')+(/^(Paracetamol|Ibuprofen|Co-codamol)$/.test(n)?'-for-adults':'');
+const slug=n=>n=='Famotidine'?'':n=='Chlorphenamine'?'chlorphenamine-including-piriton':n.startsWith('Alginate')?'gaviscon':n.toLowerCase().replace(/ /g,'-')+(/^(Paracetamol|Ibuprofen|Co-codamol)$/.test(n)?'-for-adults':'');
+
+// Adult doses, from the NHS medicine pages (December 2026). d: usual dose, x: most in 24 hours, t: how to take it, l: when to get help.
+const DOSE={
+ 'Paracetamol':{d:'1 or 2 tablets of 500mg, at least 4 hours apart',x:'8 tablets of 500mg',t:'With or without food. If you weigh under 50kg, ask a pharmacist, as you may need less.',l:'Count the paracetamol in cold and flu products too.'},
+ 'Ibuprofen':{d:'1 or 2 tablets of 200mg, up to 3 times a day, at least 4 hours apart',x:'6 tablets of 200mg',t:'With or after food. Use the smallest dose for the shortest time.',l:'Ask a pharmacist first if you take other medicines or have asthma, or stomach, heart or kidney problems.'},
+ 'Co-codamol':{d:'1 or 2 tablets, up to 4 times a day, at least 4 to 6 hours apart',x:'8 tablets, any strength',t:'With or without food. Do not take it with paracetamol.',l:'If you bought it, stop after 3 days and speak to a pharmacist if you still have pain.'},
+ 'Omeprazole':{d:'Usually once a day. If you bought it, follow the dose on the pack',t:'At the same time each morning. Swallow whole.',l:'See your GP if heartburn lasts 3 weeks or more, or food gets stuck.'},
+ 'Famotidine':{d:'Set by your prescriber',t:'Follow the label on your medicine.'},
+ 'Alginate (such as Gaviscon)':{d:'10 to 20ml, or 2 to 4 tablets, up to 4 times a day. Gaviscon Advance liquid: 10ml',x:'4 doses',t:'After meals and at bedtime. Chew the tablets.',l:'See your doctor if you still have symptoms after 7 days.'},
+ 'Cetirizine':{d:'1 tablet of 10mg, once a day',x:'1 tablet',t:'Swallow with water. For age 12 and over.',l:'Ask first if you have kidney problems.'},
+ 'Loratadine':{d:'1 tablet of 10mg, once a day',x:'1 tablet',t:'With or without food.',l:'With liver problems you may need less, so ask first.'},
+ 'Chlorphenamine':{d:'1 tablet of 4mg every 4 to 6 hours',x:'6 tablets, or 3 if you are older and frail',t:'It can make you sleepy, so do not drive if it does.',l:'If you are older and frail, leave 6 to 8 hours between tablets.'},
+ 'Beclometasone nasal spray':{d:'2 sprays in each nostril, twice a day. Drop to 1 spray once it helps',x:'8 sprays (4 in each nostril)',t:'Takes a few days to work, so keep going.',l:'If you bought it, see a doctor before using it for more than a month, or if it has not helped in 7 to 14 days.'},
+ 'Ferrous sulfate':{d:'Usually 1 tablet once a day, or every other day if it upsets you',t:'Best on an empty stomach with water or orange juice. With food if it upsets you.',l:'Get a blood test first to check you need iron, and again after about 4 weeks.'},
+ 'Ferrous fumarate':{d:'Usually 1 tablet once a day, or every other day if it upsets you',t:'With water, at the same time each day.',l:'Get a blood test first to check you need iron, and again after about 4 weeks.'},
+ 'Atorvastatin':{d:'Once a day. Your doctor sets the strength',t:'Any time, with or without food.'},
+ 'Rosuvastatin':{d:'Once a day. Your doctor sets the strength',t:'Any time, with or without food.'},
+ 'Ezetimibe':{d:'1 tablet, once a day',t:'With or without food.'},
+ 'Amlodipine':{d:'Usually once a day. Your doctor sets the strength',t:'Same time each day, with or without food.'},
+ 'Ramipril':{d:'Often starts at 1.25mg to 2.5mg once a day and is raised slowly by your doctor',x:'10mg',t:'With or without food. The first dose may be at bedtime.'},
+ 'Losartan':{d:'Usually once a day. Your doctor sets the strength',t:'With water, with or without food.'},
+ 'Indapamide':{d:'Usually once a day. Your doctor sets the strength',t:'In the morning. Swallow whole.'},
+ 'Metformin':{d:'Usually 1 to 3 times a day. Your doctor sets the strength',t:'With food. Swallow whole.'},
+ 'Dapagliflozin':{d:'Once a day. Your doctor sets the strength',t:'Same time each day, with or without food.'},
+ 'Gliclazide':{d:'Usually once or twice a day. Your doctor sets the strength',t:'After a meal.'},
+ 'Levothyroxine':{d:'Once a day. Set from your blood tests',t:'On an empty stomach, 30 to 60 minutes before food or caffeine.'},
+ 'Sertraline':{d:'Once a day. Your doctor sets the strength',t:'Morning or evening, with or without food.'},
+ 'Citalopram':{d:'Once a day. Your doctor sets the strength',t:'Morning or evening, with or without food.'},
+ 'Mirtazapine':{d:'Usually once a day. Your doctor sets the strength',t:'Before bed, as it can make you sleepy.'},
+ 'Nitrofurantoin':{d:'Depends on the type of capsule or tablet. Usually for 3 to 7 days',t:'With food or milk. Space doses evenly.',l:'Get help if you feel worse, shivery or have back pain.'},
+ 'Trimethoprim':{d:'Usually 200mg twice a day for a urine infection',t:'With or without food. Usually 3 days for women, 7 for men or in pregnancy.',l:'Lower doses are used for older people and those with kidney problems.'}
+};
+// Prices seen on shop and price-listing pages in December 2026: [shop, pack, number in pack or 0, price, link].
+const BUY={
+ 'Paracetamol':[['Asda','16 x 500mg',16,.35,'https://www.asda.com/groceries/product/paracetamol/asda-16-paracetamol-500-mg-tablets/9040372'],['Boots','16 x 500mg',16,.49,'https://www.boots.com/boots-paracetamol-500mg-caplets-16s-10276369'],['Superdrug','16 x 500mg',16,.49,'https://www.superdrug.com/health/pain-relief/paracetamol/c/pt_health_paracetamol']],
+ 'Ibuprofen':[['Tesco','16 x 200mg',16,.35,'https://www.tesco.com/groceries/en-GB/products/254434587'],['Boots','16 x 200mg',16,.55,'https://www.boots.com/ibuprofen-200mg-tablets-16-tablets-10282137']],
+ 'Co-codamol':[['Pharmacy2U','32 x 8/500mg',32,3.99,'https://www.pharmacy2u.co.uk/shop/products/Co-codamol-8-500mg-32-Tablets_0008867'],['The Health Pharmacy','32 x 8/500mg',32,4.39,'https://thehealthpharmacy.co.uk/product/co-codamol-8-500mg-32-tablets/']],
+ 'Omeprazole':[['Chemist Direct','14 x 20mg, Pyrocalm',14,9.89,'https://www.chemistdirect.co.uk/pyrocalm-control-omeprazole-20mg/prd-0150174'],['LloydsPharmacy','14 x 20mg, Pyrocalm',14,12.64,'https://lloydspharmacy.com/products/pyrocalm-omeprazole-20mg-tablets']],
+ 'Alginate (such as Gaviscon)':[['Tesco','Gaviscon 300ml',0,7.6,'https://www.tesco.com/shop/en-GB/products/255037318'],['Superdrug','Gaviscon 300ml',0,8.29,'https://www.superdrug.com/health/heartburn-indigestion/liquids/gaviscon-heartburn-indigestion-liquid-aniseed-300ml/p/942623']],
+ 'Cetirizine':[['Boots','30 x 10mg, Bells',30,2.75,'https://www.boots.com/health-pharmacy/medicines-treatments/allergy-hayfever/cetirizine'],['Superdrug','30 x 10mg',30,4.49,'https://www.superdrug.com/health/allergy-hayfever/cetirizine-hayfever-tablets/c/pt-cetirizine'],['Boots','30 x 10mg, own brand',30,5.99,'https://www.boots.com/health-pharmacy/medicines-treatments/allergy-hayfever/cetirizine']],
+ 'Loratadine':[['Boots','30 x 10mg, Bells',30,2.75,'https://www.boots.com/health-pharmacy/medicines-treatments/allergy-hayfever/loratadine'],['Boots','30 x 10mg, own brand',30,5.99,'https://www.boots.com/health-pharmacy/medicines-treatments/allergy-hayfever/loratadine'],['Boots','30 x 10mg, Clarityn',30,8.62,'https://www.boots.com/health-pharmacy/medicines-treatments/allergy-hayfever/loratadine']],
+ 'Chlorphenamine':[['Weldricks','28 x 4mg',28,1.05,'https://www.weldricks.co.uk/products/chlorphenamine-maleate-tablets-4mg-pack-of-28'],['Weldricks','30 x 4mg, Piriton',30,4.79,'https://www.weldricks.co.uk/products/piriton-allergy-tablets-pack-of-30']],
+ 'Beclometasone nasal spray':[['Boots','100 sprays, own brand',100,5.5,'https://www.boots.com/boots-adult-hayfever-relief-0-05-percent-nasal-spray-100-sprays-10321106'],['Boots','180 sprays, Beconase',180,11,'https://www.boots.com/beconase']],
+ 'Ferrous sulfate':[['Weldricks','28 x 200mg',28,1.3,'https://www.weldricks.co.uk/products/ferrous-sulfate-200mg-tablets-pack-of-28-1'],['Peak Pharmacy','28 x 200mg',28,1.89,'https://www.peakpharmacy.co.uk/medications/ferrous-sulphate-200mg-tablets-x-28']],
+ 'Ferrous fumarate':[['MyPharmacy','28 x 322mg',28,3.49,'https://www.mypharmacy.co.uk/ferrous-fumarate-322mg-28'],['The Health Pharmacy','84 x 210mg',84,5.49,'https://thehealthpharmacy.co.uk/product/ferrous-fumarate-210mg-84-tablets/']]
+};

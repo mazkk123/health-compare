@@ -51,7 +51,7 @@ $('sheet').onclose=()=>{$('d1').value=S.d1;$('d2').value=S.d2};
 function drawHome(){const off=S.rows.filter(r=>state(r,r.n??r.p)!='ok').length;
  $('j-results').textContent=S.sample?'See an example, then add yours':S.rows.length?(off?`${off} of ${S.rows.length} need a closer look`:`All ${S.rows.length} in range`):'Add your first result';
  $('j-ask').textContent=S.iss.trim()?(S.step==4?'Your message is ready':'Carry on where you left off'):'Four short steps to a ready message';
- $('j-medicines').textContent=S.my.length?`${S.my.length} on your list`:'Effects, clashes and costs';
+ $('j-medicines').textContent=S.my.length?`${S.my.length} on your list`:'Doses, prices and clashes';
  $('j-places').textContent=S.pc?'Near '+S.pc.toUpperCase():'Pharmacies, GPs and hospitals'}
 $('d1').onchange=$('d2').onchange=e=>{if(!S.sample){S[e.target.id]=e.target.value;drawResults();save()}};
 $('sex').onchange=e=>{S.sex=+e.target.value;drawResults();save()};
@@ -118,6 +118,8 @@ $('copy').onclick=()=>navigator.clipboard.writeText($('msg').value).then(()=>toa
 $('reset').onclick=()=>{const d=SAMPLE();for(const i of ['iss','dur','chg','sev','tried','want'])$(i).value=S[i]=d[i];S.flags=[];S.msg=null;step(1)};
 
 // Medicines
+let look='';
+const cash=n=>'£'+n.toFixed(2);
 const ALL=Object.values(MEDS).flatMap(c=>c.m);
 $('allm').innerHTML=ALL.map(m=>`<option value="${m.n}">`).join('');
 function drawMeds(){
@@ -125,17 +127,30 @@ function drawMeds(){
  $('conds').innerHTML=Object.entries(MEDS).map(([k,c])=>`<button data-k="${k}" aria-pressed="${!q&&k==S.cond}">${c.n}</button>`).join('');
  const L=q?Object.values(MEDS).flatMap(c=>c.n.toLowerCase().includes(q)?c.m:c.m.filter(m=>(m.n+m.how).toLowerCase().includes(q))):MEDS[S.cond].m;
  const SH={gsl:'Shops and pharmacies',p:'Pharmacy counter',pom:'Prescription only',pf:'Prescription, or Pharmacy First for women 16 to 64 in England'};
- $('meds').innerHTML=L.length?`<div class="cmpm" tabindex="0" role="group" aria-label="Medicines side by side">${L.map(m=>`<article><h3>${m.n}</h3><div><b>Where to get it</b>${m.x||SH[m.s]}</div><div><b>What it does</b>${m.how}</div><div><b>Side effects</b>${m.se}</div><div><b>Know first</b>${m.ck} <a href="https://www.nhs.uk/medicines/${slug(m.n)?slug(m.n)+'/':''}">NHS page</a></div><button data-m="${m.n}" class="${S.my.includes(m.n)?'':'pri'}">${S.my.includes(m.n)?'Remove':'I take this'}</button></article>`).join('')}</div>${L.length>2?'<p class="s" style="margin:8px 0 0">Swipe sideways to compare all '+L.length+'.</p>':''}`:'<p>Nothing here matches. Try the <a href="https://www.nhs.uk/medicines/">NHS A to Z</a>.</p>'}
+ $('meds').innerHTML=L.length?`<div class="cmpm" tabindex="0" role="group" aria-label="Medicines side by side">${L.map(m=>`<article><h3>${m.n}</h3><div><b>Where to get it</b>${m.x||SH[m.s]}${BUY[m.n]?`<br><strong>From ${cash(Math.min(...BUY[m.n].map(b=>b[3])))}</strong>`:''}</div><div><b>What it does</b>${m.how}</div><div><b>Side effects</b>${m.se}</div><div><b>Know first</b>${m.ck} <a href="https://www.nhs.uk/medicines/${slug(m.n)?slug(m.n)+'/':''}">NHS page</a></div><button data-p="${m.n}" class="pri">Dose and price</button><button class="txt" data-m="${m.n}">${S.my.includes(m.n)?'Remove':'I take this'}</button></article>`).join('')}</div>${L.length>2?'<p class="s" style="margin:8px 0 0">Swipe sideways to compare all '+L.length+'.</p>':''}`:'<p>Nothing here matches. Try the <a href="https://www.nhs.uk/medicines/">NHS A to Z</a>.</p>'}
 $('mq').oninput=drawMeds;
+function openMed(n){
+ const m=ALL.find(x=>x.n==n),d=DOSE[n],b=BUY[n],sl=slug(n),best=b&&Math.min(...b.filter(x=>x[2]).map(x=>x[3]/x[2]));
+ $('mdH').textContent=n;
+ $('mdB').innerHTML=`<h3>${b?'Usual adult dose':'How it is usually taken'}</h3><p class="big">${d.d}</p>${d.x?`<p><strong>Most in 24 hours:</strong> ${d.x}</p>`:''}<p>${d.t}${d.l?' '+d.l:''}</p>
+ <p class="s">${b?'For adults only. Follow the pack or your own label if it differs, and ask a pharmacist first if you are pregnant or breastfeeding, have a long-term condition or take other medicines.':'Follow the label on your own medicine, even if it differs from this.'} Taken too much? Call 111, or 999 for collapse or trouble breathing. ${sl?`<a href="https://www.nhs.uk/medicines/${sl}/">NHS dose page</a>`:''}</p>
+ ${b?`<h3>Prices online</h3>${b.map(([s,p,q,c,u])=>`<div class="shop"><div><b>${s}</b><span class="s">${p}${q?`, ${(c/q*100).toFixed(1)}p ${/spray/.test(p)?'a spray':'each'}`:''}${q&&b.length>1&&c/q==best?'. Cheapest each':''}</span></div><strong>${cash(c)}</strong><a class="btn" href="${u}" aria-label="View at ${s}">View</a></div>`).join('')}<p class="s" style="margin-top:8px">Listed in December 2026, before delivery, so check before you pay. <a href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent((/^Alg/.test(n)?'Gaviscon':n)+' UK pharmacy')}">Compare more shops</a></p>${m.s=='gsl'?'':'<p>A pharmacist must check this is right for you, so expect a few questions online or in the shop.</p>'}`
+ :`<h3>What it costs</h3><p><strong>£9.90 on an NHS prescription in England</strong>, free in Scotland, Wales and Northern Ireland, and free for many people. You need a prescription${m.s=='pf'?', or a pharmacist can supply it through Pharmacy First':''}.</p><div class="act"><a class="btn" href="https://www.nhs.uk/nhs-services/prescriptions/nhs-prescription-charges/">Check if you pay</a><a class="btn" href="https://www.nhs.uk/service-search/pharmacy">NHS online pharmacies</a></div><p style="margin-top:12px">Do not buy this from a site that skips the prescription. It may be fake or unsafe.</p>`}
+ <div class="act" style="margin-top:14px"><button class="pri" id="mdNear">Pharmacies near me</button><button id="mdMy">${S.my.includes(n)?'Remove from my list':'Add to my list'}</button></div>
+ <p class="s" style="margin:12px 0 0">Buying online? Check the seller on the <a href="https://www.pharmacyregulation.org/registers">pharmacy register</a>.</p>`;
+ $('mdNear').onclick=()=>{look=n;kind='pharmacy';places.all=0;$('medS').close();location.hash='places'};
+ $('mdMy').onclick=()=>{tog(n);$('medS').close();toast(S.my.includes(n)?n+' added to my list':n+' removed')};
+ if(!$('medS').open)$('medS').showModal();$('medS').scrollTop=0}
+$('mdX').onclick=()=>$('medS').close();$('medS').onclick=e=>{if(e.target==$('medS'))$('medS').close()};
 $('conds').onclick=e=>{if(e.target.dataset.k){S.cond=e.target.dataset.k;$('mq').value='';drawMeds();save()}};
 const tog=n=>{const L=document.querySelector('.cmpm')?.scrollLeft||0;setTimeout(()=>{const c=document.querySelector('.cmpm');if(c)c.scrollLeft=L});S.my=S.my.includes(n)?S.my.filter(x=>x!=n):[...S.my,n];drawMeds();drawMine();drawAsk();save()};
-$('meds').onclick=e=>{const n=e.target.dataset.m;if(n){tog(n);toast(S.my.includes(n)?n+' added to my medicines':n+' removed')}};
-$('mine').onclick=e=>{const n=e.target.dataset.i;if(n!=null)tog(S.my[+n])};
+$('meds').onclick=e=>{if(e.target.dataset.p)return openMed(e.target.dataset.p);const n=e.target.dataset.m;if(n){tog(n);toast(S.my.includes(n)?n+' added to my medicines':n+' removed')}};
+$('mine').onclick=e=>{if(e.target.dataset.o)return openMed(e.target.dataset.o);const n=e.target.dataset.i;if(n!=null)tog(S.my[+n])};
 const addMy=()=>{const v=$('myIn').value.trim();if(!v)return;const n=ALL.find(m=>m.n.toLowerCase()==v.toLowerCase())?.n||v;if(!S.my.includes(n))tog(n);$('myIn').value=''};
 $('myAdd').onclick=addMy;$('myIn').onkeydown=e=>{if(e.key=='Enter')addMy()};
 function drawMine(){
  $('mineTab').textContent=S.my.length?`My list (${S.my.length})`:'My list';drawHome();
- $('mine').innerHTML=S.my.map((m,i)=>`<button data-i="${i}" aria-label="Remove ${esc(m)}">${esc(m)} ×</button>`).join('');
+ $('mine').innerHTML=S.my.map((m,i)=>`${DOSE[m]?`<button data-o="${esc(m)}">${esc(m)}: dose and price</button>`:''}<button data-i="${i}" aria-label="Remove ${esc(m)}">${esc(m)} ×</button>`).join('');
  const unk=S.my.filter(m=>!ALL.some(a=>a.n==m)),hit=[];
  for(const[a,b,t,l]of CLASH)for(const x of a)for(const y of b)if(S.my.includes(x)&&S.my.includes(y))hit.push([x,y,t,l]);
  const lab={stop:'Check before taking both',ask:'Ask a pharmacist',space:'Leave a gap'};
@@ -167,6 +182,7 @@ function places(){
  $('pcMsg').textContent=here||!pc||c?'':'That postcode was not recognised. Check it, or type just the first half, such as M1.';
  $('kinds').innerHTML=Object.entries(KIND).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k==kind}">${v[0]}</button>`).join('');
  const[la,lo]=c||[51.5072,-.1276];if(!c)lab='central London';
+ $('look').hidden=!look||kind!='pharmacy';$('look').innerHTML=look?`<h3>Looking for ${esc(look)}</h3><p>Ring to check it is in stock and what it costs. Shops do not publish this. <button class="txt" id="lookX" style="min-height:0;padding:0">Clear</button></p>`:'';if(look)$('lookX').onclick=()=>{look='';places()};
  const src=kind=='hospital'?HOSPITALS:DIR?.[kind];
  $('ht').textContent=c?`${KIND[kind][0]} near ${here?'you':near.replace(' ','\u00a0')}`:`${KIND[kind][0]} in central London (add your postcode)`;
  $('hnote').hidden=kind!='hospital';$('onote').hidden=kind=='hospital';
@@ -189,7 +205,7 @@ async function street(la,lo,H){
  LM.invalidateSize();LG.clearLayers();
  L.circleMarker([la,lo],{radius:9,color:'#20122f',weight:2,fillColor:'#f5b921',fillOpacity:1}).addTo(LG);
  H.forEach((h,i)=>L.marker([h.la,h.lo],{title:h.n,alt:h.n,icon:L.divIcon({className:'pin',html:String(i+1),iconSize:[30,30]})}).bindPopup(Object.assign(document.createElement('strong'),{textContent:h.n})).addTo(LG));
- LM.fitBounds(L.latLngBounds([[la,lo],...H.map(h=>[h.la,h.lo])]),{padding:[28,28],maxZoom:16})}
+ LM.fitBounds(L.latLngBounds([[la,lo],...H.map(h=>[h.la,h.lo])]),{padding:[28,28],maxZoom:16,animate:false})}
 $('locB').onclick=e=>{const b=e.target;if(!navigator.geolocation)return toast('This browser cannot share your location');b.disabled=true;b.textContent='Finding you…';
  const done=()=>{b.disabled=false;b.textContent='Use my location'};
  navigator.geolocation.getCurrentPosition(p=>{done();here=[p.coords.latitude,p.coords.longitude];$('pc').value='';places.all=0;places()},x=>{done();$('pcMsg').textContent=x.code==1?'Location is turned off for this site. Type a postcode, or allow it in Settings.':'Your location could not be found. Type a postcode.'},{timeout:12000,maximumAge:60000})};
@@ -200,11 +216,11 @@ $('hosp').onclick=e=>{const g=e.target.dataset.g;if(g==null)return;const h=place
 $('pf').onsubmit=e=>{e.preventDefault();here=null;S.pc=$('pc').value;places.all=0;places();save();$('pc').blur()};
 
 // Apps
-const CMP=[['See GP results','Yes','Yes','Yes','–','Yes'],['Track over time','Part','–','–','–','Part'],['Plain-word meanings','–','–','–','–','Yes'],['Repeat prescriptions','Yes','Yes','Yes','Yes','–'],['Book a GP','Part','Part','Part','–','–'],['Track an order','Part','–','–','Yes','–'],['Compare medicines','–','–','–','–','Yes']];
+const CMP=[['See GP results','Yes','Yes','Yes','–','Yes'],['Track over time','Part','–','–','–','Part'],['Plain-word meanings','–','–','–','–','Yes'],['Repeat prescriptions','Yes','Yes','Yes','Yes','–'],['Book a GP','Part','Part','Part','–','–'],['Track an order','Part','–','–','Yes','–'],['Compare medicines','–','–','–','–','Yes'],['Compare shop prices','–','–','–','–','Yes']];
 $('cmp').innerHTML=CMP.map(r=>'<tr>'+r.map((c,i)=>`<td${c=='Yes'?' class="y"':''}>${c}</td>`).join('')+'</tr>').join('');
 $('ux').innerHTML=[['NHS website','https://www.nhs.uk/','Opens with a short list of task cards. This page does the same with four.'],['NHS pharmacy finder','https://www.nhs.uk/service-search/pharmacy/find-a-pharmacy','One box and one button work well, but a Leeds search ran to about 31 phone screens. Here you see the nearest three first.'],['NHS medicine pages','https://www.nhs.uk/medicines/amlodipine/','Clear, but about nine phone screens for one medicine. Here the key facts line up side by side.'],['NHS design manual','https://service-manual.nhs.uk/design-system/patterns/question-pages','Advises starting with one question per page. Ask GP is now four short steps, with urgent signs first.'],['Research on lab results','https://www.jmir.org/2024/1/e53993','A review of 18 studies favoured horizontal bars with the range marked. Every result here has one.']].map(([n,u,t])=>`<div><dt><a href="${u}">${n}</a></dt><dd>${t}</dd></div>`).join('');
 const A=(u,t)=>`<a href="${u}">${t}</a>`;
-$('src').innerHTML=`<p>Ranges: ${A('https://www.mtw.nhs.uk/wp-content/uploads/2025/01/Biochemistry-Adult-Reference-Ranges.pdf','Maidstone and Tunbridge Wells NHS Trust')}, ${A('https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/','Gloucestershire Hospitals')} and common UK values. Costs: ${A('https://cpe.org.uk/our-news/nhs-prescription-charges-to-remain-at-9-90/','Community Pharmacy England')}. Pharmacy First: ${A('https://www.england.nhs.uk/primary-care/pharmacy/pharmacy-services/pharmacy-first/','NHS England')}. Apps: ${A('https://www.nhs.uk/nhs-app/help/test-results/','NHS App')}, ${A('https://www.emishealth.com/products/patient-access','Patient Access')}, ${A('https://www.evergreen-life.co.uk/what-we-do/app-features','Evergreen Life')}, ${A('https://www.pharmacy2u.co.uk/prescriptions/tracking-your-prescriptions','Pharmacy2U')}, ${A('https://www.mychart.org/l/en-us/help/test-results/','MyChart')}. Medicines and clashes: ${A('https://www.nhs.uk/medicines/','NHS medicines A to Z')} and general prescribing knowledge. GPs and pharmacies: NHS Organisation Data Service, December 2026, Open Government Licence. Hospital positions: Wikidata. Postcodes: postcodes.io, contains OS, Royal Mail and National Statistics data © Crown copyright.</p><p>Photos, cropped, from Wikimedia Commons: ${PHOTOS.map(p=>`${A(p[1],p[0])} by ${esc(p[2])}, ${p[3]}`).join('; ')}.</p>`;
+$('src').innerHTML=`<p>Ranges: ${A('https://www.mtw.nhs.uk/wp-content/uploads/2025/01/Biochemistry-Adult-Reference-Ranges.pdf','Maidstone and Tunbridge Wells NHS Trust')}, ${A('https://www.gloshospitals.nhs.uk/our-services/services-we-offer/pathology/haematology/haematology-reference-ranges/','Gloucestershire Hospitals')} and common UK values. Shop prices: each shop's own pages or price listings, December 2026. Prescription costs: ${A('https://cpe.org.uk/our-news/nhs-prescription-charges-to-remain-at-9-90/','Community Pharmacy England')}. Pharmacy First: ${A('https://www.england.nhs.uk/primary-care/pharmacy/pharmacy-services/pharmacy-first/','NHS England')}. Apps: ${A('https://www.nhs.uk/nhs-app/help/test-results/','NHS App')}, ${A('https://www.emishealth.com/products/patient-access','Patient Access')}, ${A('https://www.evergreen-life.co.uk/what-we-do/app-features','Evergreen Life')}, ${A('https://www.pharmacy2u.co.uk/prescriptions/tracking-your-prescriptions','Pharmacy2U')}, ${A('https://www.mychart.org/l/en-us/help/test-results/','MyChart')}. Medicines, doses and clashes: ${A('https://www.nhs.uk/medicines/','NHS medicines A to Z')} and general prescribing knowledge. GPs and pharmacies: NHS Organisation Data Service, December 2026, Open Government Licence. Hospital positions: Wikidata. Postcodes: postcodes.io, contains OS, Royal Mail and National Statistics data © Crown copyright.</p><p>Photos, cropped, from Wikimedia Commons: ${PHOTOS.map(p=>`${A(p[1],p[0])} by ${esc(p[2])}, ${p[3]}`).join('; ')}.</p>`;
 let armed=0;$('wipe').onclick=e=>{if(!armed){armed=1;e.target.textContent='Tap again to delete everything';setTimeout(()=>{armed=0;e.target.textContent='Delete everything I entered'},4000);return}try{localStorage.removeItem(KEY)}catch{}S=SAMPLE();S.sample=false;S.rows=[];S.note='';S.d1=S.d2='';S.step=1;here=null;for(const i of ['aiResOut','aiNoteOut','readMsg','added'])$(i).textContent='';$('aiResOut').hidden=true;$('paste').value='';sync();save();toast('Everything deleted')};
 
 // Claude
