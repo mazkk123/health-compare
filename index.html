@@ -52,7 +52,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px
 .fold{border-top:1px solid var(--line)}.fold>summary{cursor:pointer;padding:13px 0;font-weight:800;font-size:17px;color:var(--act)}.fold[open]{padding-bottom:12px}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}.steps i{height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--act)}
 .go{display:flex;gap:10px;margin-top:18px}.go .pri{flex:1}
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100vw);max-width:none;max-height:92dvh;border-radius:20px;margin:auto}dialog::backdrop{background:#150d22b3}dialog>div{padding:18px 16px 22px}.big{font-size:19px;font-weight:800;line-height:1.3;margin:0 0 8px}.shop{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.shop strong{font-size:19px;text-align:right}.shop .btn{min-height:40px;padding:7px 14px}.shop .s{display:block}#mdB h3{margin-top:18px}.dh{display:flex;justify-content:space-between;align-items:center;gap:10px}.dh h2{margin:0}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100vw);max-width:none;max-height:92dvh;border-radius:20px;margin:auto}dialog::backdrop{background:#150d22b3}.scan{width:100%}[hidden].scan{display:none}#scPic{display:block;max-width:100%;max-height:150px;border-radius:12px;margin:0 0 12px}dialog>div{padding:18px 16px 22px}.big{font-size:19px;font-weight:800;line-height:1.3;margin:0 0 8px}.shop{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.shop strong{font-size:19px;text-align:right}.shop .btn{min-height:40px;padding:7px 14px}.shop .s{display:block}#mdB h3{margin-top:18px}.dh{display:flex;justify-content:space-between;align-items:center;gap:10px}.dh h2{margin:0}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.act a{min-height:40px;padding:7px 14px;font-size:15px}
 .mx td,.mx th{padding:9px 3px;font-size:13px;text-align:center}.mx td:first-child,.mx th:first-child{text-align:left;width:34%;font-size:14px}
 .line{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;justify-content:space-between}.line p{margin:0}
@@ -70,7 +70,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 </nav>
 
 <main>
-<section id="v-home"><div class="top"><h1>What do you need today?</h1></div><div class="w"><div class="jobs">
+<section id="v-home"><div class="top"><h1>What do you need today?</h1></div><div class="w"><button class="pri scan" data-scan style="margin-bottom:14px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="margin-right:8px"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Scan a medicine pack</button><div class="jobs">
 <a href="#results"><img src="img/tubes.svg" alt=""><div><h2>Check a blood test</h2><span id="j-results">See an example, then add yours</span></div><svg viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg></a>
 <a href="#ask"><img src="img/gp.jpg" alt="Portslade Health Centre, a brick GP building"><div><h2>Ask my GP</h2><span id="j-ask">Four short steps to a ready message</span></div><svg viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg></a>
 <a href="#medicines"><img src="img/meds.svg" alt=""><div><h2>Compare medicines</h2><span id="j-medicines">Doses, prices and clashes</span></div><svg viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg></a>
@@ -108,7 +108,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 
 <section id="v-medicines" hidden><div class="top"><h1>Medicines</h1></div><div class="w">
  <div class="seg" data-seg="med"><button data-p="p-cmp">Compare</button><button data-p="p-mine" id="mineTab">My list</button><button data-p="p-cost">Cost</button></div>
- <div id="p-cmp"><label>Search<input id="mq" type="search" placeholder="Medicine or problem"></label><div class="chips swipe" id="conds"></div><div id="meds"></div><p class="s" style="margin-top:14px">Follow your own label, and never stop or swap a prescribed medicine without asking.</p></div>
+ <div id="p-cmp"><button class="pri scan" data-scan style="margin-bottom:12px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="margin-right:8px"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Scan a medicine pack</button><label>Search<input id="mq" type="search" placeholder="Medicine or problem"></label><div class="chips swipe" id="conds"></div><div id="meds"></div><p class="s" style="margin-top:14px">Follow your own label, and never stop or swap a prescribed medicine without asking.</p></div>
  <div id="p-mine" hidden><div class="row" style="margin-top:0"><label>Add what you take<input id="myIn" list="allm"><datalist id="allm"></datalist></label><button id="myAdd" class="pri">Add</button></div><div class="chips" id="mine"></div><div id="clash" aria-live="polite"></div></div>
  <div id="p-cost" hidden><div class="row" style="margin-top:0"><label>Items a month<input id="items" type="number" min="1" max="30" inputmode="numeric"></label><label>You live in<select id="nat"><option value="e">England</option><option value="f">Scotland, Wales or NI</option></select></label></div><div id="cost"></div></div>
 </div></section>
@@ -128,7 +128,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 </div></section>
 
 <section id="v-apps" hidden><div class="top"><h1>About this page</h1></div><div class="w">
- <h2>Your privacy</h2><p>What you type stays in this browser on this device. It can be lost if you clear your browser, so keep your own copy. Your location is used only while the page is open and is not saved. Opening the map loads map pictures of that area from OpenStreetMap.</p><button id="wipe">Delete everything I entered</button>
+ <h2>Your privacy</h2><p>What you type stays in this browser on this device. It can be lost if you clear your browser, so keep your own copy. Photos of packs are read on your device and are not sent or saved. Your location is used only while the page is open and is not saved. Opening the map loads map pictures of that area from OpenStreetMap.</p><button id="wipe">Delete everything I entered</button>
  <h2 style="margin-top:26px">How it compares with other apps</h2><table class="mx"><thead><tr><th></th><th>NHS App</th><th>Patient Access</th><th>Ever-green Life</th><th>Phar-macy2U</th><th>Here</th></tr></thead><tbody id="cmp"></tbody></table><p class="s" style="margin-top:8px">Part: depends on your surgery, or covers some of it. A dash: not mentioned on the app's own pages or store listing in December 2026. I did not log in to these apps.</p>
  <details class="fold"><summary>Design lessons from real health pages</summary><dl id="ux"></dl></details>
  <details class="fold"><summary>Sources and photo credits</summary><p>This page is not made by the NHS.</p><div id="src" class="s"></div></details>
@@ -142,6 +142,10 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
  <div id="a-type" hidden><label>Test<select id="fk"></select></label><div class="row"><label>Older<input id="fp" inputmode="decimal"></label><label>Latest<input id="fn" inputmode="decimal"></label></div><details class="fold"><summary>My lab printed its own range</summary><div class="row"><label>From<input id="fl" inputmode="decimal"></label><label>To<input id="fh" inputmode="decimal"></label></div></details><button id="fadd" class="pri">Save result</button></div>
  <p id="readMsg" role="status" style="margin:10px 0 0"></p></div></dialog>
 <dialog id="medS" aria-labelledby="mdH"><div><div class="dh"><h2 id="mdH"></h2><button class="txt" id="mdX">Close</button></div><div id="mdB"></div></div></dialog>
+<dialog id="scanS" aria-labelledby="scH"><div><div class="dh"><h2 id="scH">Scan a medicine</h2><button class="txt" id="scX">Close</button></div>
+ <p id="scHelp">Photograph the front of the pack so the name fills the picture. Scan packs only, not loose pills.</p><img id="scPic" alt="Your photo" hidden><p id="scMsg" role="status"></p><div id="scOut"></div>
+ <div class="act" style="margin-top:14px"><button class="pri" id="scTake">Take a photo</button><button id="scPick">Choose a photo</button></div><p class="s" style="margin:12px 0 0">The photo is read on this phone. It is not sent or saved.</p>
+ <input type="file" id="scCam" accept="image/*" capture="environment" hidden aria-label="Take a photo"><input type="file" id="scFile" accept="image/*" hidden aria-label="Choose a photo"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="health.js"></script><script src="data.js"></script><script src="app.js"></script>
+<script src="health.js"></script><script src="data.js"></script><script src="scan.js"></script><script src="app.js"></script>
 </body></html>
