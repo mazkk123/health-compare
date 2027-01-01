@@ -1,6 +1,6 @@
 # My health compare
 
-A UK health helper for your phone: compare blood tests, prepare a message for your GP, compare medicines, and find nearby pharmacies, GPs and hospitals.
+A UK health helper for your phone: compare blood tests, see possible causes of a problem and prepare a message for your GP, compare medicines, and find nearby pharmacies, GPs and hospitals.
 
 General information, not a diagnosis. Not made by the NHS. In an emergency call 999.
 
